@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>星詠み — 今日の運勢と、あなたの本質</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700;900&family=Shippori+Mincho:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0815; --bg2:rgba(26,18,46,.6); --bg3:rgba(40,28,68,.7);
+    --line:rgba(170,140,230,.22); --line2:rgba(170,140,230,.36);
+    --text:#f1ecfb; --text2:#b0a4c8; --text3:#6a5e88;
+    --purple:#b07cff; --pink:#ff8fd0; --gold:#e7c46b; --blue:#7c9cff;
+    --glow:rgba(176,124,255,.5);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:"Noto Sans JP",sans-serif;line-height:1.85;
+    -webkit-font-smoothing:antialiased;overflow-x:hidden;position:relative;min-height:100vh}
+  #field{position:fixed;inset:0;z-index:0;display:block}
+  body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;
+    background:radial-gradient(circle at 50% 32%,transparent 30%,rgba(10,8,21,.55) 78%,rgba(10,8,21,.92) 100%)}
+  .wrap{max-width:600px;margin:0 auto;padding:0 24px;position:relative;z-index:3}
+  .serif{font-family:"Shippori Mincho",serif}
+
+  /* ===== 入力（イントロ） ===== */
+  .intro{min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;
+    text-align:center;padding:60px 0}
+  .eyebrow{display:inline-flex;align-items:center;gap:10px;margin-bottom:24px}
+  .eyebrow .pulse{width:8px;height:8px;border-radius:50%;background:var(--purple);
+    box-shadow:0 0 0 0 rgba(176,124,255,.6);animation:pulse 2.2s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(176,124,255,.6)}70%{box-shadow:0 0 0 13px rgba(176,124,255,0)}100%{box-shadow:0 0 0 0 rgba(176,124,255,0)}}
+  .eyebrow .tag{font-family:"Inter",sans-serif;font-size:11px;font-weight:600;letter-spacing:.34em;color:var(--purple);text-transform:uppercase}
+  .intro h1{font-family:"Shippori Mincho",serif;font-weight:800;font-size:clamp(30px,7vw,46px);line-height:1.4;margin-bottom:18px;
+    opacity:0;animation:fade 1s .2s forwards}
+  .intro h1 .grad{background:linear-gradient(110deg,var(--purple),var(--pink));-webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;filter:drop-shadow(0 0 18px rgba(176,124,255,.45))}
+  .intro p{font-size:15.5px;color:var(--text2);max-width:34ch;margin-bottom:40px;opacity:0;animation:fade 1s .45s forwards}
+  @keyframes fade{to{opacity:1}}
+
+  .form{background:var(--bg2);border:1px solid var(--line);border-radius:22px;padding:30px 26px;backdrop-filter:blur(16px);
+    box-shadow:0 18px 50px rgba(0,0,0,.5);opacity:0;animation:fade 1s .65s forwards;width:100%;max-width:400px}
+  .form .flabel{font-family:"Inter",sans-serif;font-size:11px;letter-spacing:.2em;color:var(--text3);text-transform:uppercase;margin-bottom:14px}
+  .dob{display:flex;gap:10px;align-items:flex-end;justify-content:center}
+  .dob .grp{display:flex;flex-direction:column;gap:6px;flex:1}
+  .dob label{font-size:12px;color:var(--text2);font-weight:500}
+  .dob select{appearance:none;background:var(--bg3);border:1px solid var(--line2);border-radius:10px;color:var(--text);
+    font-family:"Noto Sans JP",sans-serif;font-size:16px;padding:13px 10px;text-align:center;cursor:pointer;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' stroke='%23b0a4c8' stroke-width='1.6' fill='none' stroke-linecap='round'/></svg>");
+    background-repeat:no-repeat;background-position:right 12px center;padding-right:26px}
+  .dob select:focus{outline:none;border-color:var(--purple)}
+  .btn{margin-top:24px;width:100%;font-family:"Noto Sans JP",sans-serif;font-weight:700;font-size:16px;color:#1a0f2e;
+    background:linear-gradient(120deg,var(--purple),var(--pink));border:none;border-radius:999px;padding:16px;cursor:pointer;
+    box-shadow:0 10px 34px rgba(176,124,255,.4);transition:transform .25s,box-shadow .25s;position:relative;overflow:hidden}
+  .btn:hover{transform:translateY(-2px);box-shadow:0 16px 42px rgba(176,124,255,.5)}
+  .btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+  .err{color:var(--pink);font-size:13px;margin-top:12px;min-height:18px}
+
+  /* ===== 結果 ===== */
+  .result{padding:64px 0 90px;display:none}
+  .result.show{display:block;animation:fade .8s ease}
+  .rkicker{font-family:"Inter",sans-serif;font-size:11px;font-weight:600;letter-spacing:.3em;text-transform:uppercase;
+    color:var(--purple);margin-bottom:14px;text-align:center}
+  /* 本質カード */
+  .essence{text-align:center;margin-bottom:42px}
+  .ess-emoji{font-size:74px;line-height:1;margin-bottom:18px;filter:drop-shadow(0 0 24px var(--ec))}
+  .ess-num{font-family:"Inter",sans-serif;font-size:13px;letter-spacing:.18em;color:var(--text3);margin-bottom:6px}
+  .ess-title{font-family:"Shippori Mincho",serif;font-size:clamp(30px,7vw,46px);font-weight:800;margin-bottom:20px}
+  .ess-title .grad{-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent;color:transparent;display:inline-block;padding:0 4px}
+  .ess-body{font-size:16px;color:var(--text);max-width:42ch;margin:0 auto 22px;text-align:left}
+  .kw{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin-bottom:8px}
+  .kw .chip{font-family:"Inter",sans-serif;font-size:13px;font-weight:600;border:1px solid var(--line2);border-radius:999px;padding:7px 16px;color:var(--text2)}
+
+  .panel{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:28px 26px;backdrop-filter:blur(14px);margin-bottom:18px}
+  .panel h3{font-family:"Inter",sans-serif;font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--purple);margin-bottom:16px;display:flex;align-items:center;gap:9px}
+  /* 今日の運勢 */
+  .today-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+  .today-mood{font-family:"Shippori Mincho",serif;font-size:28px;font-weight:800}
+  .today-rank{font-size:20px;letter-spacing:2px}
+  .today-text{font-size:15.5px;color:var(--text);margin-bottom:18px}
+  .today-meta{display:flex;gap:10px;flex-wrap:wrap}
+  .meta-item{background:var(--bg3);border:1px solid var(--line);border-radius:12px;padding:10px 16px;font-size:14px;font-weight:500}
+  .meta-item b{color:var(--purple)}
+  .advice{border-left:2px solid var(--purple);padding:4px 0 4px 18px;font-family:"Shippori Mincho",serif;font-size:17px;
+    line-height:1.6;color:var(--text);font-weight:600}
+
+  .disc{font-size:12px;color:var(--text3);text-align:center;margin-top:30px;line-height:1.7}
+  .rfoot{margin-top:28px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+  .btn-ghost{background:rgba(255,255,255,.03);color:var(--text);border:1px solid var(--line2);border-radius:999px;
+    padding:14px 30px;font-weight:700;font-size:14px;cursor:pointer;backdrop-filter:blur(8px);font-family:"Noto Sans JP",sans-serif;
+    transition:border-color .25s,color .25s,transform .25s}
+  .btn-ghost:hover{border-color:var(--purple);color:var(--purple);transform:translateY(-2px)}
+  .hidden{display:none!important}
+  @media (prefers-reduced-motion:reduce){#field{display:none}*{animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="field"></canvas>
+
+<!-- ===== 入力 ===== -->
+<section id="intro" class="intro">
+  <div class="wrap">
+    <div class="eyebrow"><span class="pulse"></span><span class="tag">Star Reading</span></div>
+    <h1 class="serif">今日のあなたへ、<br><span class="grad">星が詠むことば。</span></h1>
+    <p>生まれた日には、その人の本質が刻まれている。生年月日から、あなたの核と、今日の運勢を読み解きます。</p>
+    <div class="form">
+      <div class="flabel">生年月日を入力</div>
+      <div class="dob">
+        <div class="grp"><label>年</label><select id="y"></select></div>
+        <div class="grp"><label>月</label><select id="m"></select></div>
+        <div class="grp"><label>日</label><select id="d"></select></div>
+      </div>
+      <button class="btn" id="goBtn" onclick="divine()">運勢を詠む 🔮</button>
+      <div class="err" id="err"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 結果 ===== -->
+<section id="result" class="result">
+  <div class="wrap" id="rwrap"></div>
+</section>
+
+<script>
+/* ====== 数秘ベースの占いデータ ======
+   生年月日の全桁を1桁になるまで足した「運命数(1-9)」で本質を、
+   運命数 + 今日の日付 で「今日の運勢」を決める。再現性あり。 */
+
+/* 運命数ごとの本質 */
+const ESSENCE = {
+  1:{title:"開拓者",  emoji:"🔥", color:"#ff6f9c",
+     body:"あなたは、自分で道を切り開く力を持つ人。誰かの後をついていくより、先頭に立って動くときに本領を発揮します。決断が速く、行動力があり、周りを引っ張る星のもとに生まれています。",
+     keyword:["主体性","スピード","リーダーシップ"],
+     advice:"迷ったら、まず動く。あなたの第一感はだいたい正しい。"},
+  2:{title:"調停者",  emoji:"🌙", color:"#5fa0ff",
+     body:"あなたは、人と人をつなぐ繊細な感受性を持つ人。場の空気を読み、相手の気持ちを汲み取るのが自然にできます。表に立つより、誰かを支え、調和を生むときに輝きます。",
+     keyword:["共感力","調和","サポート"],
+     advice:"我慢しすぎないで。あなたの優しさは、まず自分にも向けて。"},
+  3:{title:"表現者",  emoji:"✨", color:"#e7c46b",
+     body:"あなたは、楽しさと創造性で人を惹きつける人。明るく、感性豊かで、言葉や表現で場を彩る力があります。あなたがいるだけで、空気がぱっと華やぎます。",
+     keyword:["創造性","明るさ","表現力"],
+     advice:"気分の波は才能の裏返し。乗っている時に一気に形にして。"},
+  4:{title:"努力家",  emoji:"🏛️", color:"#36e6c0",
+     body:"あなたは、地道な積み重ねを確かな成果に変える人。誠実で粘り強く、コツコツ続ける力は誰にも負けません。派手さより、信頼を積み上げて評価されるタイプです。",
+     keyword:["継続力","堅実さ","信頼"],
+     advice:"完璧を目指しすぎず、8割で前に進む勇気も持って。"},
+  5:{title:"自由人",  emoji:"🌊", color:"#4dd0ff",
+     body:"あなたは、変化と刺激を楽しむ自由な魂を持つ人。好奇心旺盛で、新しいことにためらいなく飛び込めます。型にはまらない発想が、思わぬ突破口を開きます。",
+     keyword:["好奇心","柔軟性","行動範囲"],
+     advice:"飽きは悪いことじゃない。次の扉が見えたサイン。"},
+  6:{title:"愛情家",  emoji:"💗", color:"#ff8fb0",
+     body:"あなたは、まわりを慈しみ、育てる温かさを持つ人。面倒見がよく、責任感が強く、人から頼られることが多いはず。あなたの愛情は、周囲を安心させる力になります。",
+     keyword:["思いやり","責任感","包容力"],
+     advice:"全部背負わなくていい。頼ることも、優しさのうち。"},
+  7:{title:"探求者",  emoji:"🔮", color:"#b07cff",
+     body:"あなたは、物事の本質を深く見つめる思索の人。静かな観察眼と分析力を持ち、表面では満足しません。一人の時間が、あなたに力を与えます。",
+     keyword:["洞察力","知性","独立心"],
+     advice:"考えすぎたら、いったん体を動かして。答えはふいに降りてくる。"},
+  8:{title:"実現者",  emoji:"👑", color:"#ffb347",
+     body:"あなたは、目標を現実に変える強い意志を持つ人。野心と実行力を兼ね備え、大きなことを成し遂げる星のもとにいます。責任ある立場ほど力を発揮します。",
+     keyword:["実行力","野心","統率力"],
+     advice:"力みすぎに注意。緩める時間が、次の飛躍を生む。"},
+  9:{title:"博愛者",  emoji:"🕊️", color:"#a0e0c0",
+     body:"あなたは、広い視野で世界を見つめる慈愛の人。理想が高く、人の役に立つことに喜びを感じます。包み込むような優しさで、多くの人に影響を与えます。",
+     keyword:["理想","包容力","奉仕"],
+     advice:"自分の幸せも、ちゃんと数に入れてあげて。"},
+};
+
+/* 今日の運勢パターン（運命数+日でインデックス） */
+const FORTUNE = [
+  {rank:"★★★★★", mood:"最高調",  color:"#ff6f9c", text:"流れが大きく味方する一日。思い切った行動が良い結果を引き寄せます。やりたいことに素直に動いて。",            luck:"赤"},
+  {rank:"★★★★☆", mood:"好調",    color:"#e7c46b", text:"安定して物事が進む日。丁寧に積み重ねれば、確かな手応えが得られます。人との縁にもツキあり。",          luck:"金"},
+  {rank:"★★★★☆", mood:"発展",    color:"#36e6c0", text:"新しい出会いやチャンスが舞い込みやすい日。好奇心の赴くままに動くと、視界が広がります。",              luck:"緑"},
+  {rank:"★★★☆☆", mood:"安定",    color:"#5fa0ff", text:"落ち着いて過ごせる穏やかな日。無理に動くより、足元を整えるのに向いています。準備を大切に。",          luck:"青"},
+  {rank:"★★★☆☆", mood:"内省",    color:"#b07cff", text:"一歩引いて考えるのに良い日。焦らず、自分の気持ちと向き合って。静かな時間が答えをくれます。",          luck:"紫"},
+  {rank:"★★★★☆", mood:"人間関係", color:"#ff8fb0", text:"人とのつながりが鍵になる日。連絡を取る、感謝を伝える。小さな一言が良い循環を生みます。",              luck:"桃"},
+  {rank:"★★★☆☆", mood:"充電",    color:"#4dd0ff", text:"心と体を労わりたい日。頑張りすぎず、休むことも前進のうち。リセットすれば明日が軽くなります。",        luck:"水"},
+];
+
+function reduceNum(n){ while(n>9){ n=String(n).split('').reduce((a,b)=>a+ +b,0);} return n||9; }
+function destinyNumber(y,m,d){ return reduceNum(reduceNum(y)+reduceNum(m)+reduceNum(d)); }
+function todayFortune(dn){
+  const t=new Date();
+  const key=reduceNum(dn + t.getFullYear()+ (t.getMonth()+1) + t.getDate());
+  return FORTUNE[(key-1+FORTUNE.length)%FORTUNE.length];
+}
+
+
+/* セレクト初期化 */
+(function initSelects(){
+  const y=document.getElementById('y'),m=document.getElementById('m'),d=document.getElementById('d');
+  const now=new Date().getFullYear();
+  y.innerHTML='<option value="">----</option>';
+  for(let v=now;v>=1950;v--) y.insertAdjacentHTML('beforeend',`<option value="${v}">${v}</option>`);
+  m.innerHTML='<option value="">--</option>';
+  for(let v=1;v<=12;v++) m.insertAdjacentHTML('beforeend',`<option value="${v}">${v}</option>`);
+  d.innerHTML='<option value="">--</option>';
+  for(let v=1;v<=31;v++) d.insertAdjacentHTML('beforeend',`<option value="${v}">${v}</option>`);
+})();
+
+function divine(){
+  const y=+document.getElementById('y').value, m=+document.getElementById('m').value, d=+document.getElementById('d').value;
+  const err=document.getElementById('err');
+  if(!y||!m||!d){ err.textContent="生年月日をすべて選んでね。"; return; }
+  // 日付妥当性
+  const test=new Date(y,m-1,d);
+  if(test.getFullYear()!==y||test.getMonth()!==m-1||test.getDate()!==d){ err.textContent="その日付は存在しないみたい。確認してね。"; return; }
+  err.textContent="";
+
+  const dn=destinyNumber(y,m,d);
+  const e=ESSENCE[dn];
+  const f=todayFortune(dn);
+  const today=new Date();
+  const dstr=`${today.getFullYear()}年${today.getMonth()+1}月${today.getDate()}日`;
+
+  document.getElementById('intro').classList.add('hidden');
+  const r=document.getElementById('result');
+  r.classList.add('show');
+
+  document.getElementById('rwrap').innerHTML=`
+    <div class="rkicker">${dstr} の鑑定</div>
+
+    <div class="essence" style="--ec:${e.color}66">
+      <div class="ess-emoji">${e.emoji}</div>
+      <div class="ess-num">運命数 ${dn} ・ あなたの本質</div>
+      <div class="ess-title serif"><span class="grad" style="background:linear-gradient(110deg,${e.color},var(--pink))">${e.title}</span></div>
+      <p class="ess-body">${e.body}</p>
+      <div class="kw">${e.keyword.map(k=>`<span class="chip">${k}</span>`).join('')}</div>
+    </div>
+
+    <div class="panel">
+      <h3>🌟 今日の運勢</h3>
+      <div class="today-top">
+        <span class="today-mood serif" style="color:${f.color}">${f.mood}</span>
+        <span class="today-rank" style="color:${f.color}">${f.rank}</span>
+      </div>
+      <p class="today-text">${f.text}</p>
+      <div class="today-meta">
+        <span class="meta-item">ラッキーカラー <b>${f.luck}</b></span>
+        <span class="meta-item">運命数 <b>${dn}</b></span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>💫 今日のひとこと</h3>
+      <div class="advice">${e.advice}</div>
+    </div>
+
+    <p class="disc">この占いは生年月日の数秘をもとにしたエンターテインメントです。結果はどこにも保存・送信されません。</p>
+
+    <div class="rfoot">
+      <button class="btn-ghost" onclick="location.reload()">別の生年月日で占う</button>
+    </div>
+  `;
+  window.scrollTo({top:0});
+}
+
+/* ===== 粒子フィールド（紫系） ===== */
+(function(){
+  const cv=document.getElementById('field'),ctx=cv.getContext('2d');
+  let W,H,DPR,ps=[],mouse={x:-999,y:-999,on:false};
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function size(){DPR=Math.min(devicePixelRatio||1,2);W=cv.width=innerWidth*DPR;H=cv.height=innerHeight*DPR;cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px';}
+  function make(){let n=Math.max(40,Math.min(reduce?40:110,Math.round(innerWidth*innerHeight/17000)));ps=[];for(let i=0;i<n;i++)ps.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.18*DPR,vy:(Math.random()-.5)*.18*DPR,r:(Math.random()*1.6+.6)*DPR,tw:Math.random()*6.28});}
+  const C={r:176,g:124,b:255};
+  function step(){ctx.clearRect(0,0,W,H);const L=120*DPR;
+    for(const p of ps){p.x+=p.vx;p.y+=p.vy;p.tw+=.02;if(p.x<0)p.x+=W;if(p.x>W)p.x-=W;if(p.y<0)p.y+=H;if(p.y>H)p.y-=H;
+      if(mouse.on){const dx=p.x-mouse.x*DPR,dy=p.y-mouse.y*DPR,d2=dx*dx+dy*dy,R=130*DPR;if(d2<R*R){const d=Math.sqrt(d2)||1,fr=(R-d)/R*1.4;p.x+=dx/d*fr*2;p.y+=dy/d*fr*2;}}
+      const a=.5+Math.sin(p.tw)*.35;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.28);ctx.fillStyle=`rgba(${C.r},${C.g},${C.b},${a})`;ctx.fill();}
+    for(let i=0;i<ps.length;i++)for(let j=i+1;j<ps.length;j++){const a=ps[i],b=ps[j],dx=a.x-b.x,dy=a.y-b.y,d2=dx*dx+dy*dy;if(d2<L*L){const al=(1-Math.sqrt(d2)/L)*.2;ctx.strokeStyle=`rgba(${C.r},${C.g},${C.b},${al})`;ctx.lineWidth=DPR*.6;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}}
+    requestAnimationFrame(step);}
+  addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;mouse.on=true;});
+  addEventListener('mouseout',()=>mouse.on=false);
+  addEventListener('touchmove',e=>{if(e.touches[0]){mouse.x=e.touches[0].clientX;mouse.y=e.touches[0].clientY;mouse.on=true;}},{passive:true});
+  addEventListener('touchend',()=>mouse.on=false);
+  addEventListener('resize',()=>{size();make();});
+  size();make();if(!reduce)step();
+})();
+</script>
+</body>
+</html>
